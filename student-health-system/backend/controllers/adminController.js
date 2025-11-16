@@ -1,4 +1,4 @@
-const { User, UserProfile, sequelize } = require('../models');
+const { User, UserProfile, sequelize, AdminLog } = require('../models');
 const bcrypt = require('bcryptjs');
 
 
@@ -27,10 +27,22 @@ exports.createUser = async (req, res) => {
       linked_student_id: role === 'family' ? linkedStudentId : null
     }, { transaction: t });
     
+    await AdminLog.create(
+      {
+        admin_id: req.user.id,
+        action_type: "CREATE_USER",
+        target_type: "User",
+        target_id: newUser.id,
+        note: `Tạo tài khoản mới (${role}) - ${email}`,
+      },
+      { transaction: t }
+    );
+
     await t.commit();
     res.status(201).json({ message: 'Tạo người dùng thành công', userId: newUser.id });
   } catch (error) {
     await t.rollback();
+    console.error("❌ Lỗi tạo người dùng:", error);
     res.status(500).json({ message: 'Lỗi server', error: error.message });
   }
 };
@@ -50,18 +62,39 @@ exports.getUsers = async (req, res) => {
 };
 
 exports.deleteUser = async (req, res) => {
-    try {
-        const user = await User.findByPk(req.params.id);
-        if (!user) {
-            return res.status(404).json({ message: 'Không tìm thấy người dùng' });
-        }
-        if (user.role === 'admin') {
-            return res.status(400).json({ message: 'Không thể xóa tài khoản Admin' });
-        }
-
-        await user.destroy();
-        res.json({ message: 'Xóa người dùng thành công' });
-    } catch (error) {
-        res.status(500).json({ message: 'Lỗi server' });
+  const t = await sequelize.transaction();
+  try {
+    const user = await User.findByPk(req.params.id, { transaction: t });
+    if (!user) {
+      await t.rollback();
+      return res.status(404).json({ message: 'Không tìm thấy người dùng' });
     }
+
+    if (user.role === 'admin') {
+      await t.rollback();
+      return res.status(400).json({ message: 'Không thể xóa tài khoản Admin' });
+    }
+
+    const deletedEmail = user.email;
+    await user.destroy({ transaction: t });
+
+    // 📝 Ghi nhật ký hành động admin
+    await AdminLog.create(
+      {
+        admin_id: req.user.id,
+        action_type: "DELETE_USER",
+        target_type: "User",
+        target_id: req.params.id,
+        note: `Đã xóa tài khoản ${deletedEmail}`,
+      },
+      { transaction: t }
+    );
+
+    await t.commit();
+    res.json({ message: '🗑️ Xóa người dùng thành công' });
+  } catch (error) {
+    await t.rollback();
+    console.error("❌ Lỗi xóa người dùng:", error);
+    res.status(500).json({ message: 'Lỗi server', error: error.message });
+  }
 };

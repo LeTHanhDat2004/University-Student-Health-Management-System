@@ -5,7 +5,7 @@ export default function SidebarAdmin() {
   const { logout, user } = useAuth();
 
   const menuItems = [
-    { name: "📊 Dashboard", path: "/admin/dashboard" },
+    { name: "📊 Bảng điều khiển", path: "/admin/dashboard" },
     { name: "👤 Quản lý tài khoản", path: "/admin/users" },
     { name: "📜 Nhật ký hoạt động", path: "/admin/logs" },
     { name: "🛡️ Bảo mật & Token", path: "/admin/security" },
