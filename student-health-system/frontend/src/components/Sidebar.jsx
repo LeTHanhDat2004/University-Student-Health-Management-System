@@ -5,13 +5,14 @@ export default function Sidebar() {
   const { logout, user } = useAuth();
 
   const menuItems = [
-    { name: "📊 Dashboard", path: "/" },
+    { name: "📊 Bảng điều khiển", path: "/" },
     { name: "🧑‍🎓 Hồ sơ cá nhân", path: "/profile" },
     { name: "📑 Khai báo y tế", path: "/health-declaration" },
     { name: "📅 Lịch khám", path: "/appointments" },
     { name: "💉 Tiêm chủng", path: "/vaccinations" },
     { name: "🩺 Hồ sơ khám bệnh", path: "/medical-records" },
     { name: "🔔 Thông báo", path: "/notifications" },
+    { name: "🔔 Tin nhắn", path: "/chat" },
 
 
   ];
