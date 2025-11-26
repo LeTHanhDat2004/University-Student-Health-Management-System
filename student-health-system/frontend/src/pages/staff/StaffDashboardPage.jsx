@@ -46,18 +46,18 @@ export default function StaffDashboardPage() {
 
  
   const recordData = [
-    { name: "Hồ sơ khám bệnh", value: overview.medicalRecordsCount || 0 },
-    { name: "Hồ sơ tiêm chủng", value: overview.vaccinationRecordsCount || 0 },
-    { name: "Lịch hẹn", value: overview.appointmentsCount || 0 },
+    { name: "Hồ sơ khám bệnh", value: overview.totalRecords || 0 },
+  { name: "Hồ sơ tiêm chủng", value: overview.totalVaccines || 0 },
+  { name: "Lịch hẹn", value: overview.totalAppointments || 0 },
   ];
 
   const COLORS = ["#3B82F6", "#16A34A", "#F59E0B"];
 
 
   const monthlyData = overview.monthlyStats || [
-    { month: "1", visits: 0 },
-    { month: "2", visits: 0 },
-    { month: "3", visits: 0 },
+    { month: "Tháng 1", visits: overview.totalAppointments || 0 },
+    { month: "Tháng 2", visits: overview.totalAppointments || 0 },
+    { month: "Tháng 3", visits: overview.totalAppointments || 0 },
   ];
 
   return (

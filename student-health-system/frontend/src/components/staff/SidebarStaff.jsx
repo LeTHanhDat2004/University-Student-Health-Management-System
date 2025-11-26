@@ -6,7 +6,7 @@ export default function SidebarStaff() {
   const { logout, user } = useAuth();
 
   const menuItems = [
-    { name: "📊 Dashboard", path: "/staff/dashboard" },
+    { name: "📊 Bảng điều khiển", path: "/staff/dashboard" },
     { name: "📅 Quản lý lịch khám", path: "/staff/appointments" },
     { name: "🩺 Hồ sơ y tế", path: "/staff/medical-records" },
     { name: "💉 Tiêm chủng", path: "/staff/vaccinations" },

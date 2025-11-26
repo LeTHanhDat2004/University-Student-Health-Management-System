@@ -1,6 +1,7 @@
 const { ChatMessage, User } = require("../models");
 const path = require("path");
 const fs = require("fs");
+const { Op } = require("sequelize");
 
 exports.getMessages = async (req, res) => {
   try {
@@ -32,7 +33,7 @@ exports.sendMessage = async (req, res) => {
     let file_url = null;
 
     if (req.file) {
-      file_url = `/uploads/${req.file.filename}`;
+      file_url = `${req.protocol}://${req.get("host")}/uploads/${req.file.filename}`;
     }
 
     const message = await ChatMessage.create({

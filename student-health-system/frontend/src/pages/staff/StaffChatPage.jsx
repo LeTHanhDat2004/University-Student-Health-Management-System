@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { getMessages, sendMessage, markAsRead } from "../../services/chatApi";
+import { getAllStudents } from "../../services/staffApi";
 
 export default function StaffChatPage() {
   const [receiverId, setReceiverId] = useState("");
   const [messages, setMessages] = useState([]);
+  const [students, setStudents] = useState([]);
   const [content, setContent] = useState("");
   const [file, setFile] = useState(null);
 
@@ -13,23 +15,33 @@ export default function StaffChatPage() {
     }
   }, [receiverId]);
 
+  useEffect(() => {
+  getAllStudents().then((res) => setStudents(res.data)).catch(console.error);
+}, []);
+
+
   const fetchMessages = async () => {
     const res = await getMessages(receiverId);
     setMessages(res.data);
   };
 
-  const handleSend = async (e) => {
-    e.preventDefault();
-    const formData = new FormData();
-    formData.append("receiver_id", receiverId);
-    formData.append("content", content);
-    if (file) formData.append("file", file);
+ const handleSend = async (e) => {
+  e.preventDefault();
+  const formData = new FormData();
+  formData.append("receiver_id", receiverId);
+  formData.append("content", content);
+  if (file) formData.append("file", file);
 
+  try {
     await sendMessage(formData);
     setContent("");
     setFile(null);
     fetchMessages();
-  };
+  } catch (err) {
+    console.error("❌ Lỗi gửi tin nhắn:", err);
+  }
+};
+
 
   return (
     <div className="p-6">
@@ -37,14 +49,21 @@ export default function StaffChatPage() {
 
      
       <div className="mb-4">
-        <input
-          type="text"
-          placeholder="Nhập ID sinh viên hoặc phụ huynh..."
-          className="border p-2 rounded w-1/2"
-          value={receiverId}
-          onChange={(e) => setReceiverId(e.target.value)}
-        />
-      </div>
+  <label className="block mb-1 font-medium">👤 Chọn người nhận:</label>
+  <select
+    className="border p-2 rounded w-1/2"
+    value={receiverId}
+    onChange={(e) => setReceiverId(e.target.value)}
+  >
+    <option value="">-- Chọn sinh viên --</option>
+    {students.map((s) => (
+      <option key={s.id} value={s.id}>
+        {s.email}
+      </option>
+    ))}
+  </select>
+</div>
+
 
 
       <div className="border rounded-lg p-4 h-[500px] overflow-y-auto bg-white shadow">
@@ -59,14 +78,27 @@ export default function StaffChatPage() {
           >
             {msg.content && <p>{msg.content}</p>}
             {msg.file_url && (
-              <a
-                href={msg.file_url}
-                className="text-sm underline block mt-2"
-                target="_blank"
-              >
-                📎 Tệp đính kèm
-              </a>
-            )}
+  <div className="mt-2">
+    {/* Hiển thị hình ảnh nếu là file ảnh */}
+    {msg.file_url.match(/\.(jpg|jpeg|png|gif)$/i) ? (
+      <img
+        src={msg.file_url}
+        alt="attachment"
+        className="max-w-xs rounded-lg mt-2 border"
+      />
+    ) : (
+      <a
+        href={msg.file_url}
+        className="text-sm underline block mt-2 text-blue-600"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        📎 Tệp đính kèm
+      </a>
+    )}
+  </div>
+)}
+
             <span className="text-xs text-gray-400 block mt-1">
               {new Date(msg.createdAt).toLocaleString()}
               {msg.is_read ? " ✅" : ""}

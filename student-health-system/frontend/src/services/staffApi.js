@@ -5,9 +5,10 @@ import api from "./api";
 export const getStaffOverview = () => api.get("/staff/overview");
 
 // Quản lý lịch khám
-export const getAllAppointments = () => api.get("/staff/appointments");
-export const updateAppointmentStatus = (id, status) =>
-  api.put(`/staff/appointments/${id}`, { status });
+export const getAllAppointments = () => api.get("/appointments");
+export const updateAppointmentStatus = (id, data) =>
+  api.put(`/staff/appointments/${id}`, data);
+
 
 // Hồ sơ y tế
 export const getAllMedicalRecords = () => api.get("/staff/medical-records");
@@ -27,6 +28,8 @@ export const getHealthAlerts = () => api.get("/staff/alerts");
 
 //Báo cáo
 export const getHealthReports = () => api.get("/staff/reports");
+export const getAllStudents = () => api.get("/students");
+
 
 // Tư vấn & chat
 export const getConversations = () => api.get("/staff/chat");
