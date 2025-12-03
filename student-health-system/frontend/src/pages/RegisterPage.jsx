@@ -51,9 +51,9 @@ export default function RegisterPage() {
   return (
     <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-blue-50 to-blue-200">
       <div className="bg-white shadow-lg rounded-xl p-8 w-full max-w-md">
-        <h1 className="text-3xl font-bold text-center text-blue-600 mb-6">
+        <p className="text-xl font-bold text-center text-blue-600 mb-6">
           🩺 Đăng ký tài khoản sinh viên
-        </h1>
+        </p>
 
         {error && <p className="text-red-500 text-center mb-4">{error}</p>}
         {success && (

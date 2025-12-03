@@ -11,6 +11,8 @@ import VaccinationPage from "./pages/VaccinationPage";
 import MedicalRecordsPage from "./pages/MedicalRecordsPage";
 import NotificationPage from "./pages/NotificationPage";
 import HealthDeclarationPage from "./pages/HealthDeclarationPage";
+import StudentDashboardPage from "./pages/StudentDashboardPage";
+import StudentChatPage from "./pages/StudentChatPage";
 
 import StaffDashboardPage from "./pages/staff/StaffDashboardPage";
 import AppointmentsManagePage from "./pages/staff/AppointmentsManagePage";
@@ -50,13 +52,14 @@ function App() {
       {/* Route có sidebar – dành cho student */}
       <Route element={<ProtectedRoute />}>
         <Route element={<StudentLayout />}>
-          <Route path="/" element={<DashboardPage />} />
+          <Route path="/" element={<StudentDashboardPage />} />
           <Route path="/profile" element={<StudentProfilePage />} />
           <Route path="/appointments" element={<AppointmentsPage />} />
           <Route path="/vaccinations" element={<VaccinationPage />} />
           <Route path="/medical-records" element={<MedicalRecordsPage />} />
           <Route path="/notifications" element={<NotificationPage />} />
           <Route path="/health-declaration" element={<HealthDeclarationPage />} /> 
+          <Route path="/chat" element={<StudentChatPage />} />
 
         </Route>
       </Route>

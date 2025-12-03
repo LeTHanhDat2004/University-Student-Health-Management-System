@@ -3,12 +3,14 @@ import {
   getAllVaccinationRecords,
   createVaccinationRecord,
   deleteVaccinationRecord,
+  getAllStudents
 } from "../../services/staffApi";
 import { format } from "date-fns";
 
 export default function VaccinationManagePage() {
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [students, setStudents] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [newRecord, setNewRecord] = useState({
     student_id: "",
@@ -29,9 +31,24 @@ export default function VaccinationManagePage() {
     }
   };
 
-  useEffect(() => {
-    fetchRecords();
-  }, []);
+ useEffect(() => {
+  const loadData = async () => {
+    try {
+      const [vaccRes, studentsRes] = await Promise.all([
+        getAllVaccinationRecords(),
+        getAllStudents(),
+      ]);
+      setRecords(vaccRes.data);
+      setStudents(studentsRes.data);
+    } catch (err) {
+      console.error("❌ Lỗi tải dữ liệu:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+  loadData();
+}, []);
+
 
  
   const handleCreateRecord = async (e) => {
@@ -139,16 +156,21 @@ export default function VaccinationManagePage() {
                 <label className="block font-medium mb-1">
                   👤 Sinh viên (ID người dùng):
                 </label>
-                <input
-                  type="text"
-                  className="border rounded-lg px-4 py-2 w-full"
-                  placeholder="Nhập student_id"
-                  value={newRecord.student_id}
-                  onChange={(e) =>
-                    setNewRecord({ ...newRecord, student_id: e.target.value })
-                  }
-                  required
-                />
+                <select
+    className="border rounded-lg px-4 py-2 w-full"
+    value={newRecord.student_id}
+    onChange={(e) =>
+      setNewRecord({ ...newRecord, student_id: e.target.value })
+    }
+    required
+  >
+    <option value="">-- Chọn sinh viên --</option>
+    {students.map((s) => (
+      <option key={s.id} value={s.id}>
+        {s.email}
+      </option>
+    ))}
+  </select>
               </div>
 
               <div>

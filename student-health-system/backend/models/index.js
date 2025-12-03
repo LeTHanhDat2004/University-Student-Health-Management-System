@@ -8,6 +8,8 @@ const Notification = require('./Notification');
 const TokenBlocklist = require('./TokenBlocklist');
 const HealthDeclaration = require('./HealthDeclaration');
 const AdminLog = require("./AdminLog");
+const ChatMessage = require('./ChatMessage')(sequelize, require('sequelize').DataTypes);
+
 
 // User (Student) -> UserProfile (One-to-One)
 User.hasOne(UserProfile, { foreignKey: 'user_id', onDelete: 'CASCADE' });
@@ -48,6 +50,13 @@ HealthDeclaration.belongsTo(User, { foreignKey: 'student_id', as: 'student' });
 AdminLog.belongsTo(User, { foreignKey: "admin_id", as: "admin" });
 User.hasMany(AdminLog, { foreignKey: "admin_id", as: "logs" });
 
+User.hasMany(ChatMessage, { foreignKey: 'sender_id', as: 'sent_messages' });
+User.hasMany(ChatMessage, { foreignKey: 'receiver_id', as: 'received_messages' });
+ChatMessage.belongsTo(User, { foreignKey: 'sender_id', as: 'sender' });
+ChatMessage.belongsTo(User, { foreignKey: 'receiver_id', as: 'receiver' });
+
+
+
 
 module.exports = {
   sequelize,
@@ -60,4 +69,5 @@ module.exports = {
   TokenBlocklist,
   HealthDeclaration,
   AdminLog, 
+  ChatMessage,
 };

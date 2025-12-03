@@ -11,6 +11,6 @@ router.post('/health-declaration', protect, authorize('student'), studentControl
 router.post('/sos', protect, authorize('student'), studentController.sendSOS);
 
 //  Các route dành cho ADMIN (ví dụ: lấy danh sách sinh viên)
-router.get('/', protect, authorize('admin'), studentController.getAllStudents);
+router.get('/', protect, authorize('admin', 'staff'), studentController.getAllStudents);
 
 module.exports = router;

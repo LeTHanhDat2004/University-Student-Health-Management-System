@@ -106,3 +106,56 @@ exports.getStaffOverview = async (req, res) => {
     res.status(500).json({ message: "Lỗi server", error: err.message });
   }
 };
+
+
+exports.getAllMedicalRecords = async (req, res) => {
+  try {
+    const records = await MedicalRecord.findAll({
+      include: [
+        { model: User, as: "student", attributes: ["email"] },
+        { model: User, as: "creator", attributes: ["email"] },
+      ],
+      order: [["createdAt", "DESC"]],
+    });
+
+    res.json(records);
+  } catch (err) {
+    res.status(500).json({ message: "Lỗi server", error: err.message });
+  }
+};
+
+
+exports.getAllStudents = async (req, res) => {
+  try {
+    const students = await User.findAll({
+      where: { role: "student" },
+      attributes: ["id", "email"],
+    });
+    res.json(students);
+  } catch (err) {
+    res.status(500).json({ message: "Lỗi server", error: err.message });
+  }
+};
+
+
+exports.getAllVaccinationRecords = async (req, res) => {
+  try {
+    const vaccinations = await VaccinationRecord.findAll({
+      include: [{ model: User, as: "student", attributes: ["email"] }],
+      order: [["date_administered", "DESC"]],
+    });
+    res.json(vaccinations);
+  } catch (err) {
+    res.status(500).json({ message: "Lỗi server", error: err.message });
+  }
+};
+
+
+exports.getAllStaffs = async (req, res) => {
+  try {
+    const staffs = await User.findAll({ where: { role: "staff" } });
+    res.json(staffs);
+  } catch (error) {
+    res.status(500).json({ message: "Lỗi tải danh sách nhân viên", error: error.message });
+  }
+};

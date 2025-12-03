@@ -1,14 +1,16 @@
 import { useEffect, useState } from "react";
 import {
   getAllMedicalRecords,
-  createMedicalRecord,
+  createMedicalRecord, getAllStudents
 } from "../../services/staffApi";
+
 import { getAllAppointments } from "../../services/staffApi";
 import { format } from "date-fns";
 
 export default function MedicalRecordsManagePage() {
   const [records, setRecords] = useState([]);
   const [appointments, setAppointments] = useState([]);
+  const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [newRecord, setNewRecord] = useState({
@@ -21,12 +23,14 @@ export default function MedicalRecordsManagePage() {
 
   const fetchData = async () => {
     try {
-      const [recordsRes, appointmentsRes] = await Promise.all([
+      const [recordsRes, appointmentsRes, studentsRes] = await Promise.all([
         getAllMedicalRecords(),
         getAllAppointments(),
+        getAllStudents(),
       ]);
       setRecords(recordsRes.data);
       setAppointments(appointmentsRes.data);
+      setStudents(studentsRes.data);
     } catch (err) {
       console.error("❌ Lỗi tải dữ liệu:", err);
     } finally {
@@ -124,18 +128,23 @@ export default function MedicalRecordsManagePage() {
             <form onSubmit={handleCreateRecord} className="space-y-4">
               <div>
                 <label className="block font-medium mb-1">
-                  👤 Sinh viên (ID người dùng):
+                  👤 Sinh viên:
                 </label>
-                <input
-                  type="text"
-                  className="border rounded-lg px-4 py-2 w-full"
-                  placeholder="Nhập student_id"
-                  value={newRecord.student_id}
-                  onChange={(e) =>
-                    setNewRecord({ ...newRecord, student_id: e.target.value })
-                  }
-                  required
-                />
+                <select
+    className="border rounded-lg px-4 py-2 w-full"
+    value={newRecord.student_id}
+    onChange={(e) =>
+      setNewRecord({ ...newRecord, student_id: e.target.value })
+    }
+    required
+  >
+    <option value="">-- Chọn sinh viên --</option>
+    {students.map((s) => (
+      <option key={s.id} value={s.id}>
+        {s.email} {s.profile?.full_name ? `– ${s.profile.full_name}` : ""}
+      </option>
+    ))}
+  </select>
               </div>
 
               <div>

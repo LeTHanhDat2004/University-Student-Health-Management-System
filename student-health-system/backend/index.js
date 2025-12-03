@@ -21,10 +21,13 @@ const familyRoutes = require("./routes/familyRoutes");
 require('dotenv').config();
 
 const app = express();
+app.use("/uploads", express.static("uploads"));
 const PORT = process.env.PORT || 3001;
 
 app.use(cors());
 app.use(express.json());
+
+
 
 // Sử dụng routes
 app.use('/api/auth', authRoutes);
@@ -79,10 +82,10 @@ const seedAdmin = async () => {
 
 const startServer = async () => {
   try {
-    await sequelize.sync();
+    await sequelize.sync({ alter: true })
     console.log('✅ Tất cả các models đã được đồng bộ thành công.');
 
-    await seedAdmin();
+    await seedAdmin(); 
 
     app.listen(PORT, () => {
       console.log(`✅ Backend server đang chạy tại http://localhost:${PORT}`);

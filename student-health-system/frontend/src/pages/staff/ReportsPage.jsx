@@ -72,8 +72,9 @@ export default function ReportsPage() {
     vaccinationByMonth[month] = (vaccinationByMonth[month] || 0) + 1;
   });
   const vaccinationData = Object.entries(vaccinationByMonth).map(
-    ([month, value]) => ({ month, value })
-  );
+  ([month, count]) => ({ month, count })
+);
+
 
   const COLORS = ["#2563EB", "#16A34A", "#F59E0B", "#DC2626", "#8B5CF6"];
 
@@ -107,13 +108,15 @@ export default function ReportsPage() {
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis dataKey="month" />
             <YAxis />
-            <Tooltip />
+            <Tooltip formatter={(value) => [`${value} lượt`, "Số lượt khám"]} />
             <Legend />
             <Line
               type="monotone"
               dataKey="count"
+              name="Số lượt khám"
               stroke="#2563EB"
               strokeWidth={3}
+              activeDot={{ r: 8 }}
             />
           </LineChart>
         </ResponsiveContainer>
@@ -154,9 +157,9 @@ export default function ReportsPage() {
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis dataKey="month" />
             <YAxis />
-            <Tooltip />
+            <Tooltip formatter={(value) => [`${value} mũi`, "Số mũi tiêm"]} />
             <Legend />
-            <Bar dataKey="value" fill="#16A34A" barSize={50} />
+            <Bar dataKey="count" fill="#16A34A" barSize={50} name="Số mũi tiêm" />
           </BarChart>
         </ResponsiveContainer>
       </div>
